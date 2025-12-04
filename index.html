@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>2025 个税手机计算器</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial;
+      background: #f2f2f2;
+      padding: 16px;
+    }
+    .card {
+      max-width: 480px;
+      margin: auto;
+      background: white;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+      font-size: 20px;
+      margin-bottom: 16px;
+    }
+    input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #007AFF;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:active {
+      opacity: 0.85;
+    }
+    .result {
+      margin-top: 16px;
+      font-size: 15px;
+      line-height: 1.8;
+      background: #f8f8f8;
+      border-radius: 10px;
+      padding: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <h1>2025 个税计算器</h1>
+
+    <input id="income11" type="number" placeholder="截至11月累计收入">
+    <input id="social11" type="number" placeholder="截至11月社保公积金">
+    <input id="special11" type="number" placeholder="截至11月专项附加扣除">
+    <input id="paid11" type="number" placeholder="截至11月已缴个税">
+    <input id="income12" type="number" placeholder="12月预期收入">
+
+    <button onclick="calc()">开始计算</button>
+
+    <div class="result" id="result">
+      请先输入数据后点击“开始计算”
+    </div>
+  </div>
+
+<script>
+function calcTax(x) {
+  if (x <= 36000) return x * 0.03;
+  if (x <= 144000) return x * 0.10 - 2520;
+  if (x <= 300000) return x * 0.20 - 16920;
+  if (x <= 420000) return x * 0.25 - 31920;
+  if (x <= 660000) return x * 0.30 - 52920;
+  if (x <= 960000) return x * 0.35 - 85920;
+  return x * 0.45 - 181920;
+}
+
+function getValue(id) {
+  return Number(document.getElementById(id).value || 0);
+}
+
+function calc() {
+  const income11 = getValue("income11");
+  const social11 = getValue("social11");
+  const special11 = getValue("special11");
+  const paid11 = getValue("paid11");
+  const income12 = getValue("income12");
+
+  const basicFree = 60000;
+  const totalIncome = income11 + income12;
+  const taxable = totalIncome - basicFree - social11 - special11;
+  const totalTax = taxable > 0 ? calcTax(taxable) : 0;
+  const decemberTax = totalTax - paid11;
+  const taxRate = totalIncome > 0 ? (totalTax / totalIncome) * 100 : 0;
+
+  document.getElementById("result").innerHTML = `
+    ✅ 全年总收入：¥ ${totalIncome.toFixed(2)}<br>
+    ✅ 应纳税所得额：¥ ${taxable.toFixed(2)}<br>
+    ✅ 全年应缴个税：¥ ${totalTax.toFixed(2)}<br>
+    ✅ 12月应补/退税：¥ ${decemberTax.toFixed(2)}<br>
+    ✅ 全年综合税率：${taxRate.toFixed(2)}%
+  `;
+}
+</script>
+
+</body>
+</html>
